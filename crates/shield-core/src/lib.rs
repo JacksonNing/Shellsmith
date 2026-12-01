@@ -14,6 +14,7 @@ mod preflight;
 pub mod project_protection;
 mod protect;
 mod protect_api;
+pub mod protected_resources;
 pub mod protection_policy;
 pub mod protection_report;
 pub mod runtime_ui;
@@ -50,6 +51,7 @@ pub use signing::{
 pub use zipalign::{align_apk, verify_apk_alignment, AlignmentIssue};
 #[cfg(test)]
 mod byos_tests;
+mod offline_key;
 mod remote_key;
 
 pub use remote_key::validate_options as validate_byos_options;
