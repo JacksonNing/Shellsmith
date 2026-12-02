@@ -127,7 +127,7 @@ xattr -rd com.apple.quarantine /Applications/Shellsmith.app
 | Android 5.0 及以上 | API 21+，支持 `armeabi-v7a`、`arm64-v8a`、`x86`、`x86_64`；不要求每个 APK 都包含四种架构 |
 | Android 4.4 工控兼容 | API 19+；只接受无 Native 库或 Native 库仅含 `armeabi-v7a` 的 APK；真机验证范围为 Android 4.4.2、`armeabi-v7a`/NEON 工控设备 |
 | iOS 源码工程 | iOS 13+；SwiftUI/UIKit 应用 target；Archive、导出与签名仅支持安装完整 Xcode 的 macOS |
-| 在线密钥（BYOS） | 仅 Android APK；`device_approval` 要求 `minSdk 24+`，`play_integrity` 要求 `minSdk 29+`；需要可用的自建 HTTPS 服务和网络；AAB、iOS、Android 4.4 兼容模式不支持 |
+| 在线密钥（BYOS） | Android APK：设备批准要求 `minSdk 24+`，Play Integrity 要求 `minSdk 29+`；AAB：仅显式资源清单配合设备批准，base DEX 同时在线取钥；iOS：iOS 14+、App Attest 可用设备上的显式资源授权；均需自建 HTTPS 服务；Android 4.4 兼容模式不支持 |
 
 ### 不支持与不会做的事
 
@@ -137,7 +137,7 @@ xattr -rd com.apple.quarantine /Applications/Shellsmith.app
 - 不会为缺失架构生成业务库。
 - GUI 一次处理一个 APK 或 AAB，暂不提供批量队列。
 - Swift Confidential 仅处理 Swift 源码；Objective-C 工程可接入 RASP，但不做字符串保护，请勿提供 `confidential.yml`。
-- 在线密钥（BYOS）只支持 Android APK；没有自建 HTTPS 服务和可用网络时，BYOS 产物无法启动，也不会回退到离线加载。
+- BYOS 不回退到离线密钥；Android DEXB 取钥失败不能启动业务，显式资源授权失败不能读取对应资源。
 
 ### 需要自行验证
 
@@ -182,22 +182,26 @@ BYOS（Bring Your Own Server）把产物 IKM 从 APK 中移出，适合需要自
 2. 在 Shellsmith 的“密钥交付 → 新增服务”中填写 HTTPS 基础地址、构建 API key、授权方式和最终证书 SHA-256。
 3. 测试连接，点击“保存并使用”，再加固并签名 APK。每个产物注册后获得新的 `token_id`。
 4. 设备模式首次启动会被拒绝，管理员批准设备后重新启动；Play 模式使用 Play 测试轨道 APK 验证。
-5. 撤销设备或产物后，后续取钥失败；已经进入进程的 IKM 和明文代码无法远程收回。
+5. 撤销设备或产物后，后续取钥失败；支持风险 v2 的客户端收到有效撤销回执后，还会阻断本进程后续受保护访问。已经交给业务的明文和任意已加载代码无法远程收回。
 
 桌面端会在重启后恢复上次选择的服务或本地离线模式。服务资料和构建 API key 在本地加密保存，编辑时可留空沿用已保存的 key。被加固的 APK 每次启动仍按服务端策略取钥。
+
+以上流程用于 Android APK。APK/AAB 的显式资源清单和 iOS App Attest 资源授权使用各自的[资源接口与接入步骤](docs/design/protected-resource-protocol.md)，不能直接套用 APK 的授权方式。业务登录持钥证明是[应用与后端主动接入的 API](docs/design/business-authorization-integration.md#安装持钥证明)，不会自动替业务接口增加鉴权。
 
 ### 安全边界
 
 - BYOS 让 APK 本身不含 IKM，降低仅凭 APK 离线恢复业务密钥的风险；它不等于 DRM，不能阻止已授权进程的内存提取、Hook 或二次打包分析。
 - 服务端是信任根。服务端、KMS 或 HSM 被攻破后，攻击者可以解封 IKM；必须按服务端文档保护数据库、主密钥、KMS/HSM 权限和备份。
-- 每次启动仍需取钥，DEX 缓存启动也不例外；没有网络或服务端不可用时不会回退到离线加载。撤销只影响后续取钥。
+- Android DEXB 每次启动仍需取钥，DEX 缓存启动也不例外；没有网络或服务端不可用时不会回退到离线加载。资源组授权最长缓存 60 秒；风险 v2 的撤销回执不能收回已经返回的业务数据。
 - 构建 API key 只用于加固注册，不进入 APK，也不具备运行时授权能力。
-- AAB、iOS 和 Android 4.4 兼容模式不支持 BYOS。
+- AAB 的 BYOS 仅随显式资源清单启用，使用设备批准；iOS 仅对显式资源提供 App Attest 授权。Android 4.4 兼容模式不支持 BYOS。
 
 BYOS 服务由使用方独立实现和运维。本仓库维护取钥、风险事件和业务资源协议，服务端部署与密钥后端的操作说明由对应服务项目维护。
 
 - [BYOS HTTPS 密钥服务接入协议](docs/design/byos-key-server.md)
 - [BYOS 风险事件与撤销验证](docs/design/byos-risk-events-v2.md)
+- [Android/iOS 显式业务资源授权](docs/design/protected-resource-protocol.md)
+- [业务登录安装持钥证明](docs/design/business-authorization-integration.md#安装持钥证明)
 - [技术内参中的 DEXB 边界](docs/design/internals.md)
 
 ## 工作原理与安全边界

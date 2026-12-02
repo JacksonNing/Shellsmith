@@ -1,6 +1,6 @@
 # 显式业务资源保护的当前实现
 
-本文涵盖 Android APK、AAB 各交付模块和 iOS 主应用的业务资源授权，以及 iOS App Extension 的加密副本读取。资源需要由应用使用相应的读取接口。新增资源能力需要与密钥服务端的同名迭代分支同步验收。兼容升级和服务部署按本文要求及[回归清单](../process/test-checklist.md)执行。
+本文对应 Shellsmith 1.12.0，涵盖 Android APK、AAB 各交付模块和 iOS 主应用的业务资源授权，以及 iOS App Extension 的加密副本读取。资源需要由应用使用相应的读取接口，密钥服务端需先实现对应资源接口并完成联调。基础 DEXB 取钥和各扩展的区别见 [BYOS 接口入口](byos-key-server.md#1120-接口与接入入口)。兼容升级和服务部署按本文要求及[回归清单](../process/test-checklist.md)执行。
 
 ## Android 应用接入
 

@@ -127,7 +127,7 @@ Call `shellsmith_version` to verify the connection and `shellsmith_check_apk` to
 | Android 5.0 and later | API 21+; `armeabi-v7a`, `arm64-v8a`, `x86`, and `x86_64`. An APK does not need all four ABIs |
 | Android 4.4 industrial | API 19+; inputs must have no native libraries or only `armeabi-v7a` libraries. Physical-device coverage is an Android 4.4.2 `armeabi-v7a`/NEON industrial device |
 | iOS source project | iOS 13+ SwiftUI/UIKit application targets; archive, export, and signing require macOS with full Xcode |
-| Online keys (BYOS) | Android APK only; `device_approval` requires `minSdk 24+`, `play_integrity` requires `minSdk 29+`; requires a reachable self-hosted HTTPS service and network; AAB, iOS, and Android 4.4 compatibility mode are not supported |
+| Online keys (BYOS) | Android APK: `device_approval` requires `minSdk 24+`, `play_integrity` requires `minSdk 29+`; requires a reachable self-hosted HTTPS service and network; [AAB / iOS](docs/design/protected-resource-protocol.md); Android 4.4 compatibility mode is not supported |
 
 ### Not Supported
 
@@ -137,7 +137,6 @@ Call `shellsmith_version` to verify the connection and `shellsmith_check_apk` to
 - Missing business libraries are not generated.
 - The GUI processes one APK or AAB at a time; no batch queue is provided.
 - Swift Confidential only processes Swift source. Objective-C projects can use RASP but get no literal protection, so do not supply `confidential.yml` for them.
-- Online keys (BYOS) support Android APKs only. Without a reachable self-hosted HTTPS service and network, a BYOS artifact cannot start and does not fall back to offline loading.
 
 ### Requires Your Own Validation
 
@@ -188,14 +187,16 @@ Neither mode falls back to offline loading on failure. An unknown device is reco
 
 - BYOS keeps the IKM out of the APK and reduces offline key recovery from the package. It is not DRM and cannot prevent memory extraction, hooking, or further analysis of an authorized process.
 - The server is the trust root. If the server, KMS, or HSM is compromised, an attacker can unseal the IKM. Protect the database, master keys, KMS/HSM permissions, and backups as described in the server documentation.
-- The key is still fetched on every launch, including cache-based launches; there is no offline fallback when the network or service is unavailable. Revocation affects only future fetches.
+- Android DEXB: the key is still fetched on every launch, including cache-based launches; there is no offline fallback when the network or service is unavailable. [risk_events_v2](docs/design/byos-risk-events-v2.md#自动撤销事务与-v2-收据).
 - The build API key is only for protection-time registration. It is not included in the APK and does not grant runtime authorization.
-- AAB, iOS, and Android 4.4 compatibility mode do not support BYOS.
+- Android 4.4 compatibility mode does not support BYOS. [APK / AAB / iOS](docs/design/byos-key-server.md).
 
 The application owner implements and operates BYOS. This repository defines the key, risk-event, and protected-resource protocols; deployment and key-backend operations belong to the service project.
 
 - [BYOS HTTPS Key Service Protocol](docs/design/byos-key-server.md)
 - [BYOS Risk Events and Revocation](docs/design/byos-risk-events-v2.md)
+- [SSR1 / App Attest](docs/design/protected-resource-protocol.md)
+- [MocikaInstallationProof](docs/design/business-authorization-integration.md#安装持钥证明)
 - [DEXB boundaries in the technical internals](docs/design/internals.md)
 
 ## How It Works and Security Scope
