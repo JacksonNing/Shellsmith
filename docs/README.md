@@ -1,10 +1,11 @@
 # Shellsmith 文档
 
-从 [README](../README.md) 或[使用指南](usage.md)开始。历史版本交给[发布记录](../.github/release-notes/versions/)与 Git；不维护路线图、逐轮日记或重复设计说明。
+从[官网](https://kairowan.github.io/Shellsmith/)、[在线文档](https://kairowan.github.io/Shellsmith/docs/)、[README](../README.md)或[使用指南](usage.md)开始。在线文档由本目录自动生成，不另存正文。历史版本交给[发布记录](../.github/release-notes/versions/)与 Git；不维护路线图、逐轮日记或重复设计说明。
 
 | 需要了解 | 文档 |
 |---|---|
 | GUI、证书、CLI、资源与界面选项 | [使用指南](usage.md) |
+| Android SO 加固、PSO4、强制纳入与逐库报告 | [SO 加固指南](native-so.md) |
 | MCP 工具及 Agent 接入 | [MCP](mcp.md) |
 | 开发环境、编译与 API 19 工具链 | [编译指南](ops/build.md) |
 | 安装、签名、崩溃及问题反馈 | [排障](ops/troubleshooting.md) |
